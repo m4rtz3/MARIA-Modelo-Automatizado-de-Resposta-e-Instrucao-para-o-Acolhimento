@@ -58,6 +58,21 @@ src/
   Atendimento à Mulher). O chat informa que o serviço é destinado a pessoas
   com 18 anos ou mais.
 
+## Segurança, Privacidade e Modo Camuflagem (Saída Rápida)
+
+O modo camuflagem substitui visualmente a aplicação por um passatempo de
+Palavras Cruzadas para oferecer proteção visual imediata durante a navegação.
+Ative-o pelo botão **Saída rápida** no cabeçalho ou pressione **ESC duas
+vezes** em até 600 ms; o atalho funciona mesmo com o foco no campo de texto
+do chat.
+
+O jogo funciona 100% no navegador, sem chamadas externas de rede. Ao ativá-lo,
+ele apresenta três grades únicas de 14×8, com respostas cruzadas de 4 a 8
+letras. O título da aba muda para **Passatempos Online | Palavras Cruzadas** e
+as conversas existentes no `localStorage` são preservadas. Para retornar à
+aplicação, use o botão discreto **Voltar** no cabeçalho ou clique três vezes
+seguidas no título **Palavras Cruzadas** no topo do jogo.
+
 O MARIA ainda não possui autenticação ou contas: as conversas e recomendações
 seguem o escopo atual do navegador/perfil local, e não podem ser isoladas por
 conta em dispositivos compartilhados. Exclua as conversas ao terminar nesses

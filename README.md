@@ -46,6 +46,22 @@ estatísticos. Consulte [`frontend/README.md`](./frontend/README.md) e
 [`backend/README.md`](./backend/README.md) para detalhes de implementação e
 configuração.
 
+## Segurança, Privacidade e Modo Camuflagem (Saída Rápida)
+
+O modo camuflagem oferece proteção visual imediata durante a navegação,
+substituindo a interface da MARIA por um passatempo de Palavras Cruzadas que
+funciona inteiramente no navegador, sem chamadas externas de rede. O jogo
+oferece três grades únicas de 14×8, com respostas cruzadas de 4 a 8 letras.
+Ele pode ser ativado pelo botão **Saída rápida** no cabeçalho ou pressionando
+**ESC duas vezes** em até 600 ms, inclusive durante a digitação no chat.
+
+Ao ativar, o título da aba muda para **Passatempos Online | Palavras
+Cruzadas** e o histórico de conversas salvo localmente é preservado. Para
+retornar à MARIA, use o botão discreto **Voltar** no cabeçalho do passatempo
+ou clique três vezes seguidas no título **Palavras Cruzadas**. Este recurso
+oculta a interface, mas não apaga dados nem substitui outras medidas de
+segurança e privacidade.
+
 ## Executar para desenvolvimento
 
 Abra dois terminais na raiz do projeto: um para o backend e outro para o

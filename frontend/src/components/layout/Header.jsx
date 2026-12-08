@@ -1,11 +1,16 @@
-import { BarChart3, MessageCircle, Settings } from 'lucide-react'
+import { BarChart3, EyeOff, MessageCircle, Settings } from 'lucide-react'
 
 const ABAS = [
   { id: 'chat', label: 'Conversar', icon: MessageCircle },
   { id: 'dashboard', label: 'Dashboards', icon: BarChart3 },
 ]
 
-export default function Header({ abaAtiva, onMudarAba, onAbrirConfiguracoes }) {
+export default function Header({
+  abaAtiva,
+  onMudarAba,
+  onAbrirConfiguracoes,
+  onSaidaRapida,
+}) {
   return (
     <header className="border-b border-line text-white" style={{ background: 'linear-gradient(90deg, #FCF7F2 0%, #FCF6F3 100%)' }}>
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pb-0 pt-6 sm:flex-row sm:items-end sm:justify-between">
@@ -49,6 +54,15 @@ export default function Header({ abaAtiva, onMudarAba, onAbrirConfiguracoes }) {
             className="flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-white/10 hover:text-white" style={{ color: '#422548' }}
           >
             <Settings size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onSaidaRapida}
+            className="flex min-h-10 items-center gap-2 rounded-lg border border-[#422548]/30 bg-white/70 px-3 text-sm font-medium transition-colors hover:bg-white"
+            style={{ color: '#422548' }}
+          >
+            <EyeOff size={17} aria-hidden="true" />
+            <span>Saída rápida</span>
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Download, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import CamouflageCrossword from './components/CamouflageCrossword'
 import ChatView from './components/chat/ChatView'
 import DashboardView from './components/dashboard/DashboardView'
 import ExportConversationDialog from './components/chat/ExportConversationDialog'
@@ -28,6 +29,9 @@ function carregarTemperatura() {
 }
 
 export default function App() {
+  const [modoCamuflagemAtivo, setModoCamuflagemAtivo] = useState(false)
+  const tituloOriginal = useRef(document.title)
+  const ultimoEscape = useRef(0)
   const [aba, setAba] = useState('chat')
   const [configuracoesAbertas, setConfiguracoesAbertas] = useState(false)
   const [dialogoExportacaoAberto, setDialogoExportacaoAberto] = useState(false)
@@ -45,6 +49,53 @@ export default function App() {
   useEffect(() => {
     setErroArmazenamento(!salvarConversas(estadoConversas))
   }, [estadoConversas])
+
+  useEffect(() => {
+    function lidarComEscape(evento) {
+      if (evento.key !== 'Escape' || modoCamuflagemAtivo) return
+      const agora = Date.now()
+      if (agora - ultimoEscape.current <= 600) {
+        ultimoEscape.current = 0
+        setModoCamuflagemAtivo(true)
+      } else {
+        ultimoEscape.current = agora
+      }
+    }
+
+    window.addEventListener('keydown', lidarComEscape, true)
+    return () => window.removeEventListener('keydown', lidarComEscape, true)
+  }, [modoCamuflagemAtivo])
+
+  useEffect(() => {
+    document.title = modoCamuflagemAtivo
+      ? 'Passatempos Online | Palavras Cruzadas'
+      : tituloOriginal.current
+  }, [modoCamuflagemAtivo])
+
+  useEffect(() => {
+    if (!modoCamuflagemAtivo) return undefined
+
+    const urlAtual = `${window.location.pathname}${window.location.search}${window.location.hash}`
+    const estadoAtual = { ...(window.history.state || {}), mariaCamuflagem: true }
+    window.history.replaceState(estadoAtual, '', urlAtual)
+    window.history.pushState(estadoAtual, '', urlAtual)
+
+    function manterCamuflagemNoHistorico() {
+      window.history.pushState(
+        { ...(window.history.state || {}), mariaCamuflagem: true },
+        '',
+        urlAtual
+      )
+    }
+
+    window.addEventListener('popstate', manterCamuflagemNoHistorico)
+    return () => {
+      window.removeEventListener('popstate', manterCamuflagemNoHistorico)
+      const estadoLimpo = { ...(window.history.state || {}) }
+      delete estadoLimpo.mariaCamuflagem
+      window.history.replaceState(estadoLimpo, '', urlAtual)
+    }
+  }, [modoCamuflagemAtivo])
 
   const conversaAtiva = estadoConversas.conversas.find(
     (conversa) => conversa.id === estadoConversas.conversaAtivaId
@@ -125,29 +176,35 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
-      <EmergencyBar />
-      <Header
-        abaAtiva={aba}
-        onMudarAba={setAba}
-        onAbrirConfiguracoes={() => setConfiguracoesAbertas(true)}
-      />
-      <SettingsDialog
-        aberto={configuracoesAbertas}
-        onFechar={() => setConfiguracoesAbertas(false)}
-        temperatura={temperatura}
-        onSalvarTemperatura={salvarTemperatura}
-      />
-      {dialogoExportacaoAberto && (
-        <ExportConversationDialog
-          onConfirmar={exportarConversaAtiva}
-          onCancelar={() => setDialogoExportacaoAberto(false)}
+    <>
+      <div
+        hidden={modoCamuflagemAtivo}
+        aria-hidden={modoCamuflagemAtivo}
+        className={modoCamuflagemAtivo ? 'hidden' : 'flex h-dvh flex-col'}
+      >
+        <EmergencyBar />
+        <Header
+          abaAtiva={aba}
+          onMudarAba={setAba}
+          onAbrirConfiguracoes={() => setConfiguracoesAbertas(true)}
+          onSaidaRapida={() => setModoCamuflagemAtivo(true)}
         />
-      )}
+        <SettingsDialog
+          aberto={configuracoesAbertas}
+          onFechar={() => setConfiguracoesAbertas(false)}
+          temperatura={temperatura}
+          onSalvarTemperatura={salvarTemperatura}
+        />
+        {dialogoExportacaoAberto && (
+          <ExportConversationDialog
+            onConfirmar={exportarConversaAtiva}
+            onCancelar={() => setDialogoExportacaoAberto(false)}
+          />
+        )}
 
-      <main className="min-h-0 flex-1 bg-paper">
-        {aba === 'chat' ? (
-          <div className="flex h-full w-full flex-col md:flex-row">
+        <main className="min-h-0 flex-1 bg-paper">
+          {aba === 'chat' ? (
+            <div className="flex h-full w-full flex-col md:flex-row">
             <aside className="flex max-h-44 shrink-0 flex-col border-b border-line bg-surface px-3 py-3 md:max-h-none md:w-64 md:border-b-0 md:border-r md:px-4 md:py-5">
               <div className="flex shrink-0 gap-2">
                 <button
@@ -227,14 +284,18 @@ export default function App() {
                 temperatura={temperatura}
               />
             </section>
-          </div>
-        ) : (
-          <DashboardView
-            filtros={filtrosDashboard}
-            conversas={estadoConversas.conversas}
-          />
-        )}
-      </main>
-    </div>
+            </div>
+          ) : (
+            <DashboardView
+              filtros={filtrosDashboard}
+              conversas={estadoConversas.conversas}
+            />
+          )}
+        </main>
+      </div>
+      {modoCamuflagemAtivo && (
+        <CamouflageCrossword onSair={() => setModoCamuflagemAtivo(false)} />
+      )}
+    </>
   )
 }
